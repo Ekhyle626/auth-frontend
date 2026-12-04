@@ -1,1 +1,293 @@
-/* You can add global styles to this file, and also import other style files */
+* {
+   box-sizing: border-box;
+   margin: 0;
+   padding: 0;
+}
+
+
+body {
+   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+   line-height: 1.6;
+   color: #333;
+   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+   min-height: 100vh;
+}
+
+
+.auth-container {
+   display: flex;
+   justify-content: center;
+   align-items: center;
+   min-height: 100vh;
+   padding: 20px;
+}
+
+
+.auth-card {
+   background: white;
+   border-radius: 12px;
+   padding: 40px;
+   width: 100%;
+   max-width: 450px;
+   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+}
+
+
+.auth-card h1 {
+   font-size: 28px;
+   margin-bottom: 8px;
+   color: #2d3748;
+}
+
+
+.subtitle {
+   color: #718096;
+   margin-bottom: 32px;
+}
+
+
+.form-group {
+   margin-bottom: 20px;
+}
+
+
+.form-group label {
+   display: block;
+   margin-bottom: 6px;
+   font-weight: 500;
+   color: #2d3748;
+}
+
+
+.form-group input {
+   width: 100%;
+   padding: 12px;
+   border: 2px solid #e2e8f0;
+   border-radius: 8px;
+   font-size: 14px;
+   transition: border-color 0.2s;
+}
+
+
+.form-group input:focus {
+   outline: none;
+   border-color: #667eea;
+}
+
+
+.form-group input.error {
+   border-color: #e53e3e;
+}
+
+
+.error-message {
+   color: #e53e3e;
+   font-size: 12px;
+   margin-top: 4px;
+   display: block;
+}
+
+
+.btn {
+   padding: 12px 24px;
+   border: none;
+   border-radius: 8px;
+   font-size: 14px;
+   font-weight: 600;
+   cursor: pointer;
+   transition: all 0.2s;
+   width: 100%;
+}
+
+
+.btn-primary {
+   background: #667eea;
+   color: white;
+}
+
+
+.btn-primary:hover:not(:disabled) {
+   background: #5568d3;
+}
+
+
+.btn-primary:disabled {
+   opacity: 0.6;
+   cursor: not-allowed;
+}
+
+
+.btn-secondary {
+   background: #e2e8f0;
+   color: #2d3748;
+}
+
+
+.btn-secondary:hover {
+   background: #cbd5e0;
+}
+
+
+.alert {
+   padding: 12px 16px;
+   border-radius: 8px;
+   margin-bottom: 20px;
+}
+
+
+.alert-error {
+   background: #fed7d7;
+   color: #c53030;
+   border-left: 4px solid #e53e3e;
+}
+
+
+.alert-success {
+   background: #c6f6d5;
+   color: #22543d;
+   border-left: 4px solid #38a169;
+}
+
+
+.link {
+   color: #667eea;
+   text-decoration: none;
+   font-weight: 500;
+}
+
+
+.link:hover {
+   text-decoration: underline;
+}
+
+
+.form-actions {
+   text-align: right;
+   margin-bottom: 20px;
+}
+
+
+.auth-footer {
+   text-align: center;
+   margin-top: 24px;
+   color: #718096;
+}
+
+
+.dashboard {
+   min-height: 100vh;
+   background: #f7fafc;
+}
+
+
+.dashboard-header {
+   background: white;
+   padding: 20px 40px;
+   display: flex;
+   justify-content: space-between;
+   align-items: center;
+   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+
+.dashboard-header h1 {
+   font-size: 24px;
+   color: #2d3748;
+}
+
+
+.user-info {
+   display: flex;
+   align-items: center;
+   gap: 16px;
+}
+
+
+.user-info .btn {
+   width: auto;
+}
+
+
+.dashboard-content {
+   max-width: 1200px;
+   margin: 40px auto;
+   padding: 0 20px;
+}
+
+
+.welcome-card, .info-card {
+   background: white;
+   padding: 32px;
+   border-radius: 12px;
+   margin-bottom: 24px;
+   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+
+.welcome-card h2 {
+   margin-bottom: 16px;
+   color: #2d3748;
+}
+
+
+.info-card h3 {
+   margin-bottom: 16px;
+   color: #2d3748;
+}
+
+
+.info-card ul {
+   list-style: none;
+}
+
+
+.info-card li {
+   padding: 8px 0;
+   color: #4a5568;
+}
+
+
+.spinner {
+   width: 40px;
+   height: 40px;
+   border: 4px solid #e2e8f0;
+   border-top-color: #667eea;
+   border-radius: 50%;
+   animation: spin 1s linear infinite;
+   margin: 0 auto 20px;
+}
+
+
+@keyframes spin {
+   to { transform: rotate(360deg); }
+}
+
+
+.loading-state, .success-state, .error-state {
+   text-align: center;
+   padding: 40px 20px;
+}
+
+
+.icon {
+   width: 80px;
+   height: 80px;
+   border-radius: 50%;
+   display: flex;
+   align-items: center;
+   justify-content: center;
+   font-size: 40px;
+   margin: 0 auto 20px;
+}
+
+
+.success-icon {
+   background: #c6f6d5;
+   color: #22543d;
+}
+
+
+.error-icon {
+   background: #fed7d7;
+   color: #c53030;
+}
