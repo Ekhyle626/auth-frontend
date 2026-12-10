@@ -1,92 +1,64 @@
 import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
-import { RouterLink } from '@angular/router';
-import { finalize } from 'rxjs';
-import { AuthService } from '../../../core/services/auth.service';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Router, RouterLink } from '@angular/router';
+import { HttpClient } from '@angular/common/http';
+import { environment } from '../../../../environments/environment';
 
 @Component({
   selector: 'app-register',
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, RouterLink],
   templateUrl: './register.component.html',
- 
+  styleUrl: './register.component.css',
 })
 export class RegisterComponent {
   private fb = inject(FormBuilder);
-  private authService = inject(AuthService);
+  private http = inject(HttpClient);
+  private router = inject(Router);
 
-  successMessage: string | null = null;
+  loading = signal(false);
+  errorMsg = signal<string | null>(null);
 
-  registerForm = this.fb.group({
-    name: ['', [Validators.required, Validators.minLength(2)]],
+  form = this.fb.nonNullable.group({
+    fullName: ['', [Validators.required, Validators.minLength(2)]],
     email: ['', [Validators.required, Validators.email]],
-    password: ['', [
-      Validators.required,
-      Validators.minLength(8),
-      Validators.pattern(/^(?=.*[A-Za-z])(?=.*\d)/)
-    ]],
-    confirmPassword: ['', Validators.required],
-    age: [null as number | null, [Validators.min(13), Validators.max(120)]]
+    age: [null as number | null, [Validators.min(1), Validators.max(120)]],
+    password: ['', [Validators.required, Validators.minLength(6)]],
+    confirmPassword: ['', [Validators.required]],
   });
 
-  isLoading = this.authService.isLoading ?? signal(false);
-  error = this.authService.error ?? signal<string | null>(null);
-
   onSubmit(): void {
-    this.successMessage = null;
+    this.errorMsg.set(null);
 
-    if (this.registerForm.invalid) {
-      this.registerForm.markAllAsTouched();
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
       return;
     }
 
-    this.setError(null);
-
-    const { name, email, password, confirmPassword, age } = this.registerForm.getRawValue();
-
+    const { fullName, email, age, password, confirmPassword } = this.form.getRawValue();
     if (password !== confirmPassword) {
-      this.setError('Passwords do not match');
+      this.errorMsg.set('Passwords do not match.');
       return;
     }
 
-    this.authService
-      .register({
-        name: name!,
-        email: email!,
-        password: password!,
-        age: age ?? undefined
-      })
-      .pipe(
-        finalize(() => {
-          if ('set' in this.isLoading && typeof this.isLoading.set === 'function') {
-            this.isLoading.set(false);
-          }
-        })
-      )
-      .subscribe({
-        next: (response) => {
-          this.successMessage = response?.message ?? 'Registration successful.';
-          this.registerForm.reset();
-        },
-        error: (err) => {
-          const message =
-            err?.error?.message ||
-            err?.message ||
-            'Registration failed. Please try again.';
-          this.setError(message);
-          console.error('Registration failed:', err);
-        }
-      });
-  }
+    this.loading.set(true);
+    const payload = {
+      fullName: fullName.trim(),
+      email: email.trim(),
+      age: age !== null && age !== undefined && String(age) !== '' ? Number(age) : null,
+      password,
+    };
 
-  get f() {
-    return this.registerForm.controls;
-  }
-
-  private setError(message: string | null): void {
-    if ('set' in this.error && typeof this.error.set === 'function') {
-      this.error.set(message);
-    }
+    this.http.post(`${environment.apiUrl}/auth/register`, payload).subscribe({
+      next: () => {
+        this.loading.set(false);
+        this.router.navigate(['/login'], { queryParams: { registered: '1' } });
+      },
+      error: (err) => {
+        this.loading.set(false);
+        this.errorMsg.set(err?.error?.message || 'Registration failed.');
+      },
+    });
   }
 }
