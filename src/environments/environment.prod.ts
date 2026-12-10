@@ -1,5 +1,5 @@
 export const environment = {
    production: true,
-   apiUrl: 'https://your-api-url.com/api',
-   frontendUrl: 'https://your-frontend-url.com',
+   apiUrl: 'https://professional-node-js-typescript-mysql.onrender.com/api',
+   frontendUrl: 'https://auth-frontend-five-sage.vercel.app',
 };
