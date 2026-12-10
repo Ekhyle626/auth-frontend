@@ -1,0 +1,189 @@
+<div class="page-shell">
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="brand">Task Management</span>
+      <nav class="nav-links">
+        <a routerLink="/dashboard" routerLinkActive="active">Overview</a>
+        <a routerLink="/tasks" routerLinkActive="active">Tasks</a>
+        @if (isAdmin()) {
+          <a routerLink="/users" routerLinkActive="active">User Management</a>
+        }
+      </nav>
+    </div>
+
+    <div class="topbar-right">
+      <span class="user-badge">
+        {{ currentUserName() }} · {{ currentUserRole() }}
+      </span>
+      <button type="button" class="btn-logout" (click)="logout()">Logout</button>
+    </div>
+  </header>
+
+  <main class="content">
+    @if (summaryText()) {
+      <div class="summary-banner">{{ summaryText() }}</div>
+    }
+
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h1>All Tasks</h1>
+          <p class="counts-line">
+            {{ totalCount() }} total · {{ pendingCount() }} Pending · {{ doneCount() }} Done ·
+            {{ disabledCount() }} Disabled
+          </p>
+        </div>
+
+        <div class="header-actions">
+          <button type="button" class="btn-primary" (click)="openNewTask()">+ New Task</button>
+          <button type="button" class="btn-secondary" (click)="summarizeWithAi()">
+            Summarize with AI
+          </button>
+          <button type="button" class="btn-secondary" (click)="loadTasks()">Refresh</button>
+        </div>
+      </div>
+
+      <div class="filters-bar">
+        <input
+          type="text"
+          class="search-input"
+          placeholder="Search tasks..."
+          [value]="search()"
+          (input)="search.set($any($event.target).value)"
+        />
+
+        <div class="segmented-group">
+          <button
+            type="button"
+            class="seg-btn"
+            [class.active]="statusFilter() === 'All'"
+            (click)="statusFilter.set('All')"
+          >
+            All
+          </button>
+          <button
+            type="button"
+            class="seg-btn"
+            [class.active]="statusFilter() === 'Pending'"
+            (click)="statusFilter.set('Pending')"
+          >
+            Pending
+          </button>
+          <button
+            type="button"
+            class="seg-btn"
+            [class.active]="statusFilter() === 'Done'"
+            (click)="statusFilter.set('Done')"
+          >
+            Done
+          </button>
+        </div>
+
+        <select
+          class="filter-select"
+          [value]="priorityFilter()"
+          (change)="priorityFilter.set($any($event.target).value)"
+        >
+          <option value="All">All Priorities</option>
+          <option value="High">High</option>
+          <option value="Medium">Medium</option>
+          <option value="Low">Low</option>
+        </select>
+
+        <select
+          class="filter-select"
+          [value]="userFilter()"
+          (change)="userFilter.set($any($event.target).value)"
+        >
+          <option value="All">All Users</option>
+          @for (assignee of uniqueAssignees(); track assignee) {
+            <option [value]="assignee">{{ assignee }}</option>
+          }
+        </select>
+
+        <select
+          class="filter-select"
+          [value]="stateFilter()"
+          (change)="stateFilter.set($any($event.target).value)"
+        >
+          <option value="All">All States</option>
+          <option value="Active">Active</option>
+          <option value="Disabled">Disabled</option>
+        </select>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Task</th>
+              <th>Assignee</th>
+              <th>Priority</th>
+              <th>Status</th>
+              <th>Due</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (task of filteredTasks(); track task.id) {
+              <tr>
+                <td class="id-col">#{{ task.id }}</td>
+                <td>
+                  <div class="task-title">{{ task.title }}</div>
+                  @if (task.description) {
+                    <div class="task-sub">{{ task.description }}</div>
+                  }
+                </td>
+                <td>
+                  <div class="assignee-name">{{ task.assigneeName || 'N/A' }}</div>
+                  @if (task.assigneeEmail) {
+                    <div class="assignee-email">{{ task.assigneeEmail }}</div>
+                  }
+                </td>
+                <td>
+                  <span
+                    class="priority-text"
+                    [class.prio-high]="task.priority === 'High'"
+                    [class.prio-medium]="task.priority === 'Medium'"
+                    [class.prio-low]="task.priority === 'Low'"
+                  >
+                    {{ task.priority }}
+                  </span>
+                </td>
+                <td>
+                  <span class="status-text" [class.status-done]="task.status === 'Done'">
+                    {{ task.status }}
+                  </span>
+                </td>
+                <td class="due-col">{{ task.dueDate || 'N/A' }}</td>
+                <td class="actions-col">
+                  <button
+                    type="button"
+                    class="row-btn"
+                    [class.row-btn-primary]="task.status !== 'Done'"
+                    (click)="toggleDone(task)"
+                  >
+                    {{ task.status === 'Done' ? 'Reopen' : 'Mark Done' }}
+                  </button>
+                  <button type="button" class="row-btn" (click)="editTask(task)">Edit</button>
+                  <button
+                    type="button"
+                    class="row-btn row-btn-danger"
+                    (click)="disableTask(task)"
+                  >
+                    Disable
+                  </button>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="7" class="empty-row">No tasks found.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>

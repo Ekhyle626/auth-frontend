@@ -1,0 +1,185 @@
+<div class="page-shell">
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="brand">User Management</span>
+      <nav class="nav-links">
+        <a routerLink="/dashboard" routerLinkActive="active">Overview</a>
+        <a routerLink="/tasks" routerLinkActive="active">Tasks</a>
+        <a routerLink="/users" routerLinkActive="active">User Management</a>
+      </nav>
+    </div>
+
+    <div class="topbar-right">
+      <span class="user-badge">
+        {{ currentUserName() }} · {{ currentUserRole() }}
+      </span>
+      <button type="button" class="btn-logout" (click)="logout()">Logout</button>
+    </div>
+  </header>
+
+  <main class="content">
+    @if (statusMessage()) {
+      <div class="status-banner">{{ statusMessage() }}</div>
+    }
+
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h1>Directory &amp; Role Controls</h1>
+          <p class="counts-line">
+            {{ totalCount() }} total · {{ adminCount() }} Admin · {{ disabledCount() }} Disabled
+          </p>
+        </div>
+
+        <div class="header-actions">
+          <button type="button" class="btn-primary" (click)="openAddUserModal()">Add User</button>
+          <button type="button" class="btn-secondary" (click)="loadUsers()">Refresh List</button>
+        </div>
+      </div>
+
+      <div class="filters-bar">
+        <input
+          type="text"
+          class="search-input"
+          placeholder="Search by name or email..."
+          [value]="search()"
+          (input)="search.set($any($event.target).value)"
+        />
+
+        <div class="segmented-group">
+          <button
+            type="button"
+            class="seg-btn"
+            [class.active]="roleFilter() === 'All'"
+            (click)="roleFilter.set('All')"
+          >
+            All
+          </button>
+          <button
+            type="button"
+            class="seg-btn"
+            [class.active]="roleFilter() === 'Admin'"
+            (click)="roleFilter.set('Admin')"
+          >
+            Admins
+          </button>
+          <button
+            type="button"
+            class="seg-btn"
+            [class.active]="roleFilter() === 'User'"
+            (click)="roleFilter.set('User')"
+          >
+            Users
+          </button>
+          <button
+            type="button"
+            class="seg-btn"
+            [class.active]="roleFilter() === 'Disabled'"
+            (click)="roleFilter.set('Disabled')"
+          >
+            Disabled
+          </button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>User</th>
+              <th>Status</th>
+              <th>Role</th>
+              <th>Joined</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (u of filteredUsers(); track u.id) {
+              <tr>
+                <td class="id-col">#{{ u.id }}</td>
+                <td>
+                  <div class="user-name">{{ getUserDisplayName(u) }}</div>
+                  <div class="user-email">{{ u.email }}</div>
+                </td>
+                <td>
+                  @if (isUserDisabled(u)) {
+                    <span class="status-disabled">Disabled</span>
+                  } @else {
+                    <span class="status-active">Verified · Active</span>
+                  }
+                </td>
+                <td>
+                  <select
+                    class="role-select"
+                    [value]="formatRole(u.role)"
+                    (change)="changeRole(u, $any($event.target).value)"
+                  >
+                    <option value="Admin">Admin</option>
+                    <option value="User">User</option>
+                  </select>
+                </td>
+                <td class="joined-col">
+                  {{ u.createdAt ? (u.createdAt | date: 'MMM d, y') : 'N/A' }}
+                </td>
+                <td>
+                  @if (isProtected(u)) {
+                    <span class="protected-label">Protected</span>
+                  } @else if (isUserDisabled(u)) {
+                    <span class="protected-label">Disabled</span>
+                  } @else {
+                    <button type="button" class="btn-disable" (click)="disableUser(u)">
+                      Disable
+                    </button>
+                  }
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="6" class="empty-row">
+                  {{ isLoading() ? 'Loading users...' : 'No users found.' }}
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  @if (showAddUserModal()) {
+    <div class="modal-backdrop" (click)="closeAddUserModal()">
+      <div class="modal-card" (click)="$event.stopPropagation()">
+        <h2>Add New User</h2>
+
+        <label class="field-label">
+          Full Name
+          <input type="text" [(ngModel)]="newUserName" placeholder="e.g. Jane Doe" />
+        </label>
+
+        <label class="field-label">
+          Email
+          <input type="email" [(ngModel)]="newUserEmail" placeholder="jane@example.com" />
+        </label>
+
+        <label class="field-label">
+          Password
+          <input type="password" [(ngModel)]="newUserPassword" placeholder="Min 6 characters" />
+        </label>
+
+        <label class="field-label">
+          Role
+          <select [(ngModel)]="newUserRole">
+            <option value="user">User</option>
+            <option value="admin">Admin</option>
+          </select>
+        </label>
+
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" (click)="closeAddUserModal()">Cancel</button>
+          <button type="button" class="btn-primary" (click)="submitNewUser()">Create User</button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

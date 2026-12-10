@@ -1,68 +1,72 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { Router } from '@angular/router';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { CommonModule, DatePipe } from '@angular/common';
+import { RouterLink, RouterLinkActive } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
+import { AuthService } from '../../core/services/auth.service';
 
-export interface User {
-  id: number | string;
-  fullName?: string;
+export interface DashboardUser {
+  id?: number | string;
   name?: string;
-  email: string;
-  role: string;
+  fullName?: string;
+  email?: string;
+  role?: string;
   age?: number | null;
   isVerified?: boolean;
-  createdAt: string;
+  createdAt?: string;
 }
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, DatePipe, RouterLink, RouterLinkActive],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.css',
 })
 export class DashboardComponent implements OnInit {
   private http = inject(HttpClient);
-  private router = inject(Router);
+  private auth = inject(AuthService);
 
-  user = signal<User | null>(null);
-  sessionStatus = signal<string | null>(null);
+  user = computed<DashboardUser | null>(() => this.auth.currentUser() as DashboardUser | null);
+  sessionMessage = signal<string | null>(null);
 
-  ngOnInit(): void {
-    this.verifySession(false);
+  displayName = computed(() => {
+    const u = this.user();
+    return u?.name || u?.fullName || u?.email || 'User';
+  });
+
+  isAdmin = computed(() => this.auth.isAdmin());
+
+  private get apiBase(): string {
+    const base = environment.apiUrl.replace(/\/+$/, '');
+    return base.endsWith('/api') ? base : `${base}/api`;
   }
 
-  verifySession(showNotice = true): void {
-    this.http.get<{ data?: User } & User>(`${environment.apiUrl}/auth/me`).subscribe({
+  ngOnInit(): void {
+    this.verifySession();
+  }
+
+  formatRole(role?: string): string {
+    if (this.isAdmin()) return 'Admin';
+    if (!role) return 'User';
+    return role.charAt(0).toUpperCase() + role.slice(1).toLowerCase();
+  }
+
+  verifySession(): void {
+    this.http.get<Record<string, any>>(`${this.apiBase}/auth/me`).subscribe({
       next: (res) => {
-        const profile = (res as { data?: User }).data ?? (res as User);
-        this.user.set(profile);
-        if (showNotice) {
-          this.sessionStatus.set('Session verified via /api/auth/me.');
-        }
+        const profile: DashboardUser =
+          res?.['data']?.['user'] ?? res?.['user'] ?? res?.['data'] ?? (res as DashboardUser);
+        this.auth.setUser(profile as any);
+        this.sessionMessage.set('Session verified via /api/auth/me.');
       },
       error: () => {
-        if (showNotice) {
-          this.sessionStatus.set('Could not verify session.');
-        }
+        this.sessionMessage.set('Could not verify session.');
       },
     });
   }
 
-  displayName(): string {
-    const u = this.user();
-    return u?.fullName || u?.name || 'Ethan Khyle';
-  }
-
-  displayRole(): string {
-    const role = this.user()?.role || 'user';
-    return role.charAt(0).toUpperCase() + role.slice(1).toLowerCase();
-  }
-
   logout(): void {
-    localStorage.removeItem('token');
-    sessionStorage.removeItem('token');
-    this.router.navigate(['/login']);
+    this.auth.logout();
   }
 }
