@@ -1,5 +1,5 @@
 export const environment = {
    production: false,
-   apiUrl: 'http://localhost:3001/api',
-   frontendUrl: 'http://localhost:4200',
+   apiUrl: 'https://professional-node-js-typescript-mysql.onrender.com',
+   frontendUrl: 'https://auth-frontend-git-main-ethan-0768.vercel.app',
 };
